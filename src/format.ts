@@ -1,6 +1,6 @@
 const yenFmt = new Intl.NumberFormat('ja-JP')
 
-export const yen = (n: number) => `¥${yenFmt.format(Math.round(n))}`
+export const yen = (n: number) => `${n < 0 ? "-" : ""}¥${yenFmt.format(Math.abs(Math.round(n)))}`
 export const num = (n: number) => yenFmt.format(Math.round(n))
 export const pct = (n: number | null) => (n === null || !Number.isFinite(n) ? '—' : `${(n * 100).toFixed(1)}%`)
 

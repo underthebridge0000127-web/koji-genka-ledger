@@ -41,7 +41,7 @@ function reducer(state: LedgerData, action: Action): LedgerData {
 
 function load(): LedgerData {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY)
+    const raw = typeof localStorage === 'undefined' ? null : localStorage.getItem(STORAGE_KEY)
     if (raw) {
       const d = JSON.parse(raw) as LedgerData
       if (d && d.version === 1) return d
@@ -64,7 +64,11 @@ const Ctx = createContext<Store | null>(null)
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [data, dispatch] = useReducer(reducer, undefined, load)
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(data))
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data))
+    } catch {
+      /* 保存できない環境では画面上でのみ動作 */
+    }
   }, [data])
   const store: Store = {
     data,

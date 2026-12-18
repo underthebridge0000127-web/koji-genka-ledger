@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import { compareBy, summarize, sum } from '../calc'
-import { Field, Kpi, Meter, Modal, Money, Pct, StatusBadge } from '../components/ui'
+import { Field, Kpi, Modal, Money, Pct, StatusBadge } from '../components/ui'
 import { downloadText, toCsv } from '../csv'
 import { newId, num, pct, today, yen } from '../format'
 import { go } from '../router'
 import { useStore } from '../store'
+import { useDialog } from '../dialog'
 import { COST_TYPES, WORK_TYPES, type BudgetLine, type CostEntry, type Receipt } from '../types'
 import { CostForm } from './CostForm'
 import { ProjectForm } from './ProjectForm'
@@ -14,6 +15,7 @@ type Tab = (typeof TABS)[number]
 
 export function ProjectDetail({ id }: { id: string }) {
   const { data, remove } = useStore()
+  const dialog = useDialog()
   const [tab, setTab] = useState<Tab>('収支概要')
   const [editing, setEditing] = useState(false)
   const project = data.projects.find((p) => p.id === id)
@@ -21,8 +23,8 @@ export function ProjectDetail({ id }: { id: string }) {
   const s = summarize(project, data.budgets, data.costs, data.receipts)
   const customer = data.customers.find((c) => c.id === project.customerId)
 
-  const del = () => {
-    if (confirm(`「${project.name}」と関連する予算・原価・入金をすべて削除します。よろしいですか？`)) {
+  const del = async () => {
+    if (await dialog.confirm(`「${project.name}」と関連する予算・原価・入金をすべて削除します。よろしいですか？`)) {
       remove('projects', project.id)
       go('projects')
     }
@@ -141,6 +143,7 @@ function Budget({ projectId }: { projectId: string }) {
 
 export function CostTable({ costs, showProject }: { costs: CostEntry[]; showProject?: boolean }) {
   const { data, remove } = useStore()
+  const dialog = useDialog()
   const [edit, setEdit] = useState<CostEntry | null>(null)
   const vendor = (id: string) => data.vendors.find((v) => v.id === id)?.name ?? '—'
   const proj = (id: string) => data.projects.find((p) => p.id === id)
@@ -165,7 +168,7 @@ export function CostTable({ costs, showProject }: { costs: CostEntry[]; showProj
                 <td className="r"><Money v={c.amount} /></td>
                 <td className="r nowrap">
                   <button className="link" onClick={() => setEdit(c)}>編集</button>
-                  <button className="link danger" onClick={() => confirm('この原価を削除しますか？') && remove('costs', c.id)}>削除</button>
+                  <button className="link danger" onClick={async () => (await dialog.confirm('この原価を削除しますか？')) && remove('costs', c.id)}>削除</button>
                 </td>
               </tr>
             ))}
@@ -214,8 +217,9 @@ function CompareTable({ title, rows }: { title: string; rows: ReturnType<typeof 
   return (
     <section className="card">
       <h3>{title}</h3>
+      <div className="table-wrap">
       <table>
-        <thead><tr><th /><th className="r">実行予算</th><th className="r">実績原価</th><th className="r">残予算（差額）</th><th>消化率</th><th className="r" /></tr></thead>
+        <thead><tr><th /><th className="r">実行予算</th><th className="r">実績原価</th><th className="r">残予算（差額）</th><th className="r">消化率</th></tr></thead>
         <tbody>
           {rows.map((r) => (
             <tr key={r.label} className={r.diff < 0 ? 'row-over' : ''}>
@@ -223,15 +227,15 @@ function CompareTable({ title, rows }: { title: string; rows: ReturnType<typeof 
               <td className="r"><Money v={r.budget} /></td>
               <td className="r"><Money v={r.actual} /></td>
               <td className="r"><Money v={r.diff} signed /></td>
-              <td><Meter v={r.consumption} /></td>
               <td className="r"><Pct v={r.consumption} warnAbove={1} /></td>
             </tr>
           ))}
         </tbody>
         <tfoot>
-          <tr><th>合計</th><th className="r"><Money v={tb} /></th><th className="r"><Money v={ta} /></th><th className="r"><Money v={tb - ta} signed /></th><th /><th className="r">{pct(tb ? ta / tb : null)}</th></tr>
+          <tr><th>合計</th><th className="r"><Money v={tb} /></th><th className="r"><Money v={ta} /></th><th className="r"><Money v={tb - ta} signed /></th><th className="r">{pct(tb ? ta / tb : null)}</th></tr>
         </tfoot>
       </table>
+      </div>
     </section>
   )
 }

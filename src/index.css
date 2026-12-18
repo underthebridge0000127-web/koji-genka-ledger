@@ -98,3 +98,7 @@ input, select, textarea { font: inherit; padding: 7px 9px; border: 1px solid #cf
   .side nav { flex-direction: row; overflow-x: auto; } .side-foot { display: none; }
   .page { padding: 16px; } .grid-2 { grid-template-columns: 1fr; } .page-head { flex-direction: column; }
 }
+.dialog-msg { margin: 4px 0 16px; line-height: 1.7; white-space: pre-wrap; }
+.btn.danger-fill { background: var(--neg); color: #fff; border-color: var(--neg); }
+td:first-child, th:first-child { white-space: nowrap; }
+.meter { min-width: 60px; }

@@ -3,18 +3,20 @@ import { sum } from '../calc'
 import { Field, Modal, Money } from '../components/ui'
 import { newId } from '../format'
 import { useStore } from '../store'
+import { useDialog } from '../dialog'
 import { COST_TYPES, type Customer, type Vendor } from '../types'
 
 export function Masters() {
   const { data, upsert, remove } = useStore()
+  const { notify } = useDialog()
   const [cust, setCust] = useState<Customer | null>(null)
   const [vend, setVend] = useState<Vendor | null>(null)
   const tryRemoveCustomer = (c: Customer) => {
-    if (data.projects.some((p) => p.customerId === c.id)) return alert('この得意先を使っている工事があるため削除できません。')
+    if (data.projects.some((p) => p.customerId === c.id)) return notify('この得意先を使っている工事があるため削除できません。')
     remove('customers', c.id)
   }
   const tryRemoveVendor = (v: Vendor) => {
-    if (data.costs.some((x) => x.vendorId === v.id)) return alert('この取引先の原価があるため削除できません。')
+    if (data.costs.some((x) => x.vendorId === v.id)) return notify('この取引先の原価があるため削除できません。')
     remove('vendors', v.id)
   }
   return (
