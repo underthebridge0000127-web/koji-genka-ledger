@@ -6,7 +6,7 @@ import { useDialog } from '../dialog'
 import type { LedgerData } from '../types'
 
 export function DataPage() {
-  const { data, replace } = useStore()
+  const { data, replace, sync } = useStore()
   const { confirm, notify } = useDialog()
   const backup = () => downloadText(`工事収支ノート_バックアップ_${today()}.json`, JSON.stringify(data, null, 2), 'application/json')
   const restore = (f: File) => {
@@ -24,7 +24,11 @@ export function DataPage() {
     <div className="page">
       <h2>データ管理</h2>
       <section className="card prose">
-        <p>この模擬システムのデータは、お使いのブラウザ内（localStorage）にだけ保存されます。サーバーには送信されません。</p>
+        {sync.mode === 'cloud' ? (
+          <p>データは Cloudflare（D1 データベース）に保存され、このURLを開く人全員で共有されます。変更は自動で保存されます。</p>
+        ) : (
+          <p>いまはデータをお使いのブラウザ内（localStorage）にだけ保存しています。Cloudflare に配置すると、自動でクラウド保存に切り替わります。</p>
+        )}
         <p>件数: 工事 {data.projects.length}／実行予算 {data.budgets.length} 行／原価 {data.costs.length} 件／入金 {data.receipts.length} 件</p>
         <div className="actions">
           <button className="btn" onClick={backup}>バックアップ（JSON）を保存</button>

@@ -1,0 +1,52 @@
+name: Deploy to Cloudflare
+
+# main へのプッシュで Cloudflare Workers にデプロイする。
+# 必要な設定（GitHub の Settings > Secrets and variables > Actions）:
+#   Secrets:   CLOUDFLARE_API_TOKEN（Workers と D1 の編集権限）, CLOUDFLARE_ACCOUNT_ID
+#   Variables: D1_DATABASE_ID（`npx wrangler d1 create koji-genka-ledger` で表示される ID）
+# CLOUDFLARE_API_TOKEN が未設定のときはテストだけ実行してデプロイは飛ばす。
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  test-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run typecheck:worker
+      - run: npm run build
+
+      - name: Check Cloudflare settings
+        id: cf
+        env:
+          TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: echo "enabled=$([ -n "$TOKEN" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+
+      - name: Set D1 database id
+        if: steps.cf.outputs.enabled == 'true' && vars.D1_DATABASE_ID != ''
+        run: sed -i 's/00000000-0000-0000-0000-000000000000/${{ vars.D1_DATABASE_ID }}/' wrangler.jsonc
+
+      - name: Apply D1 migrations
+        if: steps.cf.outputs.enabled == 'true'
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: d1 migrations apply koji-genka-ledger --remote
+
+      - name: Deploy Worker
+        if: steps.cf.outputs.enabled == 'true'
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: deploy

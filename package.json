@@ -9,13 +9,17 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "test": "vitest run",
-    "build:single": "tsc -b && SINGLE=1 vite build"
+    "build:single": "tsc -b && SINGLE=1 vite build",
+    "cf:dev": "npm run build && wrangler d1 migrations apply koji-genka-ledger --local && wrangler dev",
+    "deploy": "npm run build && wrangler d1 migrations apply koji-genka-ledger --remote && wrangler deploy",
+    "typecheck:worker": "tsc -p worker/tsconfig.json"
   },
   "dependencies": {
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261217.1",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
@@ -24,6 +28,7 @@
     "typescript": "~7.0.2",
     "vite": "^8.4.3",
     "vite-plugin-singlefile": "^2.3.4",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "wrangler": "^4.176.0"
   }
 }

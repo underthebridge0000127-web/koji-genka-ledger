@@ -102,3 +102,7 @@ input, select, textarea { font: inherit; padding: 7px 9px; border: 1px solid #cf
 .btn.danger-fill { background: var(--neg); color: #fff; border-color: var(--neg); }
 td:first-child, th:first-child { white-space: nowrap; }
 .meter { min-width: 60px; }
+.side-foot { display: flex; flex-direction: column; gap: 6px; }
+.sync { font-size: 11px; } .sync.saved { color: #7fd8bd; } .sync.saving { color: #f5d38a; } .sync.error { color: #ff9b8f; } .sync.local { color: #9fb8b0; }
+.sync-msg { margin-top: 4px; line-height: 1.5; color: #ffd2cc; }
+.loading { padding: 40px; color: var(--muted); }
