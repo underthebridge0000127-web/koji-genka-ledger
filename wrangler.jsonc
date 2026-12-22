@@ -14,8 +14,8 @@
     {
       "binding": "DB",
       "database_name": "koji-genka-ledger",
-      // `npx wrangler d1 create koji-genka-ledger` で表示される ID に置き換える
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      // `npx wrangler d1 create koji-genka-ledger` で作成した本番データベースの ID
+      "database_id": "76df8b2d-ab96-4e5c-8654-9dc19a4afcc4",
       "migrations_dir": "migrations"
     }
   ],
